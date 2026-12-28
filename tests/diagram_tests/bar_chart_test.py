@@ -123,6 +123,25 @@ class TestBarChartUpdateData:
         assert chart.data == new_data
         assert len(chart) == 3
 
+    def test_rejected_data_keeps_the_rendered_chart_available_for_color_updates(self):
+        original = {"A": 10, "B": 20}
+        colors = ["#001122", "#334455"]
+        chart = BarChart(original, bar_colors=colors)
+        page = Page()
+        chart.add_to_page(page)
+        old_xml = page.xml
+
+        with pytest.raises(ValueError, match="Negative values"):
+            chart.update_data({"bad": -1})
+
+        assert chart.data == original
+        assert chart._bar_colors == colors
+        assert page.xml == old_xml
+
+        chart.update_colors(["#ff0000"])
+        assert chart.data == original
+        assert "#ff0000" in page.xml
+
     def test_update_data_empty_raises_error(self):
         """Test that updating with empty data raises ValueError."""
         chart = BarChart({"A": 10})
@@ -616,6 +635,7 @@ class TestBarChartAttachedUpdates:
         with pytest.raises(RuntimeError, match="Label failed"):
             component.update_data({"partial": 2, "bad": 3})
 
+        assert component.data == {"old": 1}
         assert component.group is group
         assert group.objects is objects
         assert group.objects == old_objects
@@ -695,6 +715,7 @@ class TestBarChartAttachedUpdates:
         finally:
             page.objects = objects
 
+        assert component.data == {"old": 1}
         assert component.group.objects == old_objects
         assert page.xml == old_xml
 

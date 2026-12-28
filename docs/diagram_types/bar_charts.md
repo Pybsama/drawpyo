@@ -29,6 +29,8 @@ chart = BarChart(
 )
 ```
 
+Use `chart.update_data({"Manual": 35, "Blade": 45})` to replace the data on every page that contains the chart. If the update fails, the chart keeps its previous data and bar colors. You can call `chart.update_colors(["#ff0000"])` without resubmitting the old data.
+
 There are a number of configuration parameters available to fine-tune the layout and appearance of the `BarChart`, which can be passed as keyword arguments.
 
 | Parameter                | Effect                                                  | Default              |
