@@ -1,0 +1,25 @@
+name: Check the bar chart patch on Linux
+on:
+  push:
+    branches: [checks/bar-chart-linux-183]
+permissions:
+  contents: read
+jobs:
+  test:
+    if: github.repository == 'Pybsama/drawpyo'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: f74e101f5a3affd43500985c4db6e45ba86be708
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Verify source and install the package
+        run: |
+          test "$(git rev-parse HEAD)" = f74e101f5a3affd43500985c4db6e45ba86be708
+          python -m pip install --disable-pip-version-check . pytest
+      - name: Run the complete suite
+        run: python -m pytest -q
